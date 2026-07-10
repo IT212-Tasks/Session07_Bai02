@@ -1,0 +1,114 @@
+BÀI 2: Tối ưu Prompt (Thực hành viết Prompt giải nghĩa Stack Trace và gỡ lỗi)
+1. Prompt sau khi tối ưu
+Hãy đóng vai trò là một Java Debugger giàu kinh nghiệm trong các dự án Spring Boot.
+
+[Bối cảnh]
+Tôi đang chạy thử nghiệm lớp PaymentProcessor và gặp lỗi NullPointerException khi thực thi chương trình.
+
+[Mã nguồn gây lỗi]
+
+```java
+import java.util.Map;
+
+public class PaymentProcessor {
+
+    private Map<String, Double> exchangeRates; // Chưa được khởi tạo (null)
+
+    public double processPayment(String currency, double amount) {
+
+        double rate = exchangeRates.get(currency);
+
+        return amount * rate;
+
+    }
+}
+
+[Stack Trace]
+
+Exception in thread "main" java.lang.NullPointerException:
+Cannot invoke "java.util.Map.get(Object)" because "this.exchangeRates" is null
+
+at PaymentProcessor.processPayment(PaymentProcessor.java:7)
+at Main.main(Main.java:8)
+
+[Yêu cầu]
+
+Hãy phân tích nguyên nhân gốc rễ (Root Cause) gây ra lỗi NullPointerException.
+Chỉ rõ dòng mã gây lỗi và giải thích vì sao lỗi xảy ra.
+Đề xuất cách sửa an toàn nhất:
+Khởi tạo exchangeRates bằng ConcurrentHashMap.
+Không thay đổi phạm vi truy cập của exchangeRates (vẫn giữ private).
+Không làm mất tính bao đóng (Encapsulation) của OOP.
+Kiểm tra trường hợp currency không tồn tại và ném IllegalArgumentException với thông báo rõ ràng.
+Giải thích ưu điểm của ConcurrentHashMap trong môi trường đa luồng.
+Sinh mã nguồn Java hoàn chỉnh có chú thích bằng tiếng Việt.
+
+---
+
+# 2. Giải thích lỗi (Root Cause)
+
+Lỗi xảy ra tại dòng:
+
+```java
+double rate = exchangeRates.get(currency);
+Nguyên nhân
+
+Biến:
+
+private Map<String, Double> exchangeRates;
+
+chỉ mới được khai báo nhưng chưa được khởi tạo, nên giá trị mặc định của nó là null.
+
+Khi chương trình gọi:
+
+exchangeRates.get(currency);
+
+thì thực chất JVM đang thực hiện:
+
+null.get(currency);
+
+Do đó Java không thể gọi phương thức get() trên một đối tượng null và ném ra:
+
+NullPointerException
+Tại sao dùng ConcurrentHashMap?
+Khởi tạo ngay khi tạo đối tượng nên tránh được NullPointerException.
+Hỗ trợ truy cập đồng thời an toàn (Thread-safe), phù hợp với ứng dụng Spring Boot nhiều luồng.
+Giữ nguyên tính Encapsulation vì exchangeRates vẫn là thuộc tính private, không cho phép truy cập trực tiếp từ bên ngoài.
+3. Mã nguồn Java đã sửa
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class PaymentProcessor {
+
+    // Khởi tạo Map ngay khi tạo đối tượng
+    private final Map<String, Double> exchangeRates = new ConcurrentHashMap<>();
+
+    public PaymentProcessor() {
+        exchangeRates.put("USD", 1.0);
+        exchangeRates.put("EUR", 0.92);
+        exchangeRates.put("JPY", 145.50);
+        exchangeRates.put("VND", 25500.0);
+    }
+
+    public double processPayment(String currency, double amount) {
+
+        Double rate = exchangeRates.get(currency);
+
+        if (rate == null) {
+            throw new IllegalArgumentException(
+                    "Không tìm thấy tỷ giá cho loại tiền: " + currency);
+        }
+
+        return amount * rate;
+    }
+}
+4. Kết luận
+
+Prompt tối ưu trên đã đáp ứng đầy đủ 5 thành phần của một Prompt chất lượng:
+
+Thành phần	Nội dung
+Role	Đóng vai Java Debugger chuyên nghiệp
+Context	Cung cấp đầy đủ mã nguồn và Stack Trace thực tế
+Task	Phân tích Root Cause và sửa lỗi
+Constraints	Dùng ConcurrentHashMap, giữ private, đảm bảo Encapsulation, kiểm tra dữ liệu đầu vào
+Output Format	Giải thích lỗi, phân tích giải pháp và sinh mã Java hoàn chỉnh
